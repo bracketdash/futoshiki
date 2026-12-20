@@ -1,0 +1,11 @@
+{
+  "name": "futoshiki",
+  "private": true,
+  "description": "Type in a Futoshiki puzzle, from 4 × 4 to 9 × 9, and see its answer, or try a random one.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0"
+  }
+}
