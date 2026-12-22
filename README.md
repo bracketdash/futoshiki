@@ -12,7 +12,7 @@ Undo goes back a step, Clear empties the board, and the puzzle is saved in your 
 
 ## How it works
 
-Each square keeps the set of numbers it could still be. The rules narrow those sets over and over until nothing changes: a settled number leaves the rest of its row and column, a number with only one place left in a row or column goes there, and each sign keeps its smaller square below the bigger one's largest choice and the bigger square above the smaller one's smallest. Then the search tries each number in the square with the fewest choices, and narrows again. Looking for a second answer is how it knows whether there's more than one. Even a sparse 9 × 9 takes a few milliseconds.
+Each square keeps the set of numbers it could still be. The rules narrow those sets over and over until nothing changes: a settled number leaves the rest of its row and column, a number with only one place left in a row or column goes there, and each sign keeps its smaller square below the bigger one's largest choice and the bigger square above the smaller one's smallest. Then the search tries each number in the square with the fewest choices, and narrows again. Looking for a second answer is how it knows whether there's more than one. Even a sparse 9 × 9 takes a few milliseconds; it stops after four seconds anyway rather than ever freeze the page.
 
 The random puzzles (12 of each size, in `puzzles.js`) were made by filling a board at random, starting with every number and every sign, and taking clues away one at a time, in random order and numbers first, for as long as the answer stayed the only one.
 

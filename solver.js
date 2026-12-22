@@ -72,10 +72,12 @@
    * Up to `limit` answers, each a filled grid. Each square keeps the set of
    * numbers it could still be; the sets are narrowed by the rules until
    * nothing changes, then the search tries each number in the square with the
-   * fewest left.
+   * fewest left. It stops after `maxMs` milliseconds without finishing, with
+   * `gaveUp` set on the list, so the list may be short.
    */
-  function solveAll(n, cells, across, down, limit = 2) {
+  function solveAll(n, cells, across, down, limit = 2, maxMs = Infinity) {
     const N = n * n, full = ((1 << n) - 1) << 1;
+    const answers = Object.assign([], { gaveUp: false });
     const units = [];
     for (let k = 0; k < n; k++) {
       units.push(Array.from({ length: n }, (_, j) => k * n + j));
@@ -88,7 +90,7 @@
     const start = new Int32Array(N);
     for (let i = 0; i < N; i++) {
       const v = cells[i];
-      if (v && (v < 1 || v > n)) return [];
+      if (v && (v < 1 || v > n)) return answers;
       start[i] = v ? 1 << v : full;
     }
 
@@ -136,9 +138,12 @@
       return true;
     }
 
-    const answers = [];
+    const until = Date.now() + maxMs;
+    let nodes = 0;
     (function go(d) {
-      if (answers.length >= limit || !narrow(d)) return;
+      if (answers.gaveUp || answers.length >= limit) return;
+      if ((++nodes & 15) === 0 && Date.now() > until) { answers.gaveUp = true; return; }
+      if (!narrow(d)) return;
       let pick = -1, best = 99;
       for (let i = 0; i < N; i++) {
         const k = bitCount(d[i]);

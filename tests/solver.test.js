@@ -147,6 +147,8 @@ section("Hard cases", () => {
   const empty = S.solveAll(9, new Array(81).fill(0), new Array(72).fill(0), new Array(72).fill(0), 2);
   eq("an empty 9 × 9 has many answers", empty.length, 2);
   check("and they keep the rules", empty.every((g) => S.check(9, new Array(81).fill(0), new Array(72).fill(0), new Array(72).fill(0), g)));
+  check("it stops when its time is up, and says so", S.solveAll(9, new Array(81).fill(0), new Array(72).fill(0), new Array(72).fill(0), 2, -1).gaveUp === true);
+  check("and doesn't say so when it finished", empty.gaveUp === false);
   // A chain of signs too long for the board: 1 < 2 < 3 < 4 across the top row makes its
   // last square 4, and a ^ under it asks for something bigger still.
   eq("signs that can't all hold", S.solveAll(4, new Array(16).fill(0), [1, 1, 1, ...new Array(9).fill(0)], [0, 0, 0, 1, ...new Array(8).fill(0)], 2).length, 0);

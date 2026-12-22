@@ -5,6 +5,7 @@
   const { NONE, LESS, MORE } = S;
   const STORAGE_KEY = "futoshiki";
   const HISTORY_LIMIT = 200;
+  const MAX_MS = 4000; // past this, the solver gives up rather than freeze the page
 
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board");
@@ -186,11 +187,13 @@
     setTimeout(() => {
       if (mine !== pending) return;
       const { size, cells, across, down } = state;
-      const found = S.solveAll(size, cells, across, down, 2);
+      const found = S.solveAll(size, cells, across, down, 2, MAX_MS);
       answer = found[0] || null;
-      state.solved = !!answer;
-      if (!answer) show("is-error", "No answer fits these numbers and signs.");
+      state.solved = !!answer && !found.gaveUp;
+      if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the numbers and signs.");
+      else if (!answer) show("is-error", "No answer fits these numbers and signs.");
       else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
+      else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
       else show("is-done");
       update();
     }, 30);
