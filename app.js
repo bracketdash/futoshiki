@@ -59,6 +59,7 @@
   function change(next) {
     history.push(state);
     state = normalize({ ...next, solved: false });
+    if (blank(state)) state.shown = null; // nothing left for them to be the answer to
     if (selected >= state.cells.length) selected = 0;
     forget();
     update();
@@ -315,12 +316,15 @@
     else if (state.shown) solve("resume", true);
   }
 
+  /** Are the numbers shown part of the answer that's worked out? Another one may have been found since. */
+  const fromAnswer = () => !!answer && state.shown.every((v, i) => !v || v === answer[i]);
+
   $("undo").addEventListener("click", () => {
     if (!history.canUndo()) return;
     const was = state;
     state = normalize(history.undo());
     if (selected >= state.cells.length) selected = 0;
-    if (answer && state.shown && samePuzzle(state, was)) { // a step or two back, or the steps from before Solve
+    if (state.shown && samePuzzle(state, was) && fromAnswer()) { // a step or two back, or the steps from before Solve
       pending++;
       takeStep("resume");
       return;
