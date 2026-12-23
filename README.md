@@ -9,7 +9,7 @@ Futoshiki is a Latin square with signs: on an n × n board, every row and every 
 5. Or tap *Show one number* for just the next one: a number that can be worked out from what's on the board, and how. Numbers you type in between count too.
 6. Or fill in a random puzzle, one with exactly one answer.
 
-Undo goes back a step, Clear empties the board, and the puzzle is saved in your browser. Changing size keeps the numbers and signs that still fit.
+Undo goes back a step, whether that was Solve, one more number shown or a change to the puzzle, Clear empties the board, and the puzzle is saved in your browser. Changing size keeps the numbers and signs that still fit.
 
 ## How it works
 
