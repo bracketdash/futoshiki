@@ -164,6 +164,69 @@
     return solveAll(n, cells, across, down, 1)[0] || null;
   }
 
+  /**
+   * A blank square that's settled, given the numbers each could still be (`d`):
+   * one with a single number left, or the only place for a number in its row or
+   * column. `known` has the numbers on the board, 0 where there's none yet.
+   */
+  function single(n, d, known) {
+    for (let i = 0; i < n * n; i++) if (!known[i] && bitCount(d[i]) === 1) return { i, v: low(d[i]), why: "Nothing else fits there." };
+    for (let k = 0; k < 2 * n; k++) {
+      const line = Array.from({ length: n }, (_, j) => (k < n ? k * n + j : j * n + k - n));
+      for (let v = 1; v <= n; v++) {
+        if (line.some((i) => known[i] === v)) continue;
+        const places = line.filter((i) => !known[i] && d[i] & (1 << v));
+        if (places.length === 1) return { i: places[0], v, why: `It's the only place for ${v} in ${k < n ? `row ${k + 1}` : `column ${k - n + 1}`}.` };
+      }
+    }
+    return null;
+  }
+
+  /** Take the numbers on the board away from the other squares in their rows and columns. True if anything changed. */
+  function strike(n, d, known) {
+    let changed = false;
+    for (let i = 0; i < n * n; i++) {
+      if (known[i]) continue;
+      const r = Math.floor(i / n), c = i % n;
+      let m = d[i];
+      for (let j = 0; j < n; j++) m &= ~((known[r * n + j] ? 1 << known[r * n + j] : 0) | (known[j * n + c] ? 1 << known[j * n + c] : 0));
+      if (m !== d[i]) { d[i] = m; changed = true; }
+    }
+    return changed;
+  }
+
+  /** The blank square with the fewest numbers left, for when none is settled by the plain rules. */
+  function fewest(d, known, answer) {
+    let best = -1;
+    for (let i = 0; i < d.length; i++) if (!known[i] && (best < 0 || bitCount(d[i]) < bitCount(d[best]))) best = i;
+    return best < 0 ? null : { i: best, v: answer[best], why: "" };
+  }
+
+  /**
+   * The next number to show someone solving a step at a time: { i, v, why }, or
+   * null if the board is full. `known` has the numbers on the board (0 for
+   * blank) and `answer` the filled grid. It picks a square the plain rules
+   * settle from there, the soonest found first, and `why` says how. If there's
+   * none, it's the square with the fewest numbers left, and `why` is empty.
+   */
+  function next(n, across, down, known, answer) {
+    const full = ((1 << n) - 1) << 1;
+    const d = Array.from(known, (v) => (v ? 1 << v : full));
+    const signs = pairs(n, across, down);
+    for (let changed = true; changed;) {
+      changed = strike(n, d, known);
+      const found = single(n, d, known);
+      if (found) return found;
+      for (const [a, b] of signs) {
+        const ma = d[a] & ((1 << high(d[b])) - 1), mb = d[b] & ~((2 << low(d[a])) - 1);
+        if (ma !== d[a] || mb !== d[b]) { d[a] = ma; d[b] = mb; changed = true; }
+      }
+      const after = single(n, d, known);
+      if (after) return after;
+    }
+    return fewest(d, known, answer);
+  }
+
   /** Read a puzzle written as "cells|across|down": digits or ".", then "<", ">" or ".", then "^", "v" or ".". */
   function parse(text) {
     const [c, a, d] = text.split("|");
@@ -185,7 +248,7 @@
     ].join("|");
   }
 
-  const api = { SIZES, NONE, LESS, MORE, pairs, check, clashes, solveAll, solve, parse, write };
+  const api = { SIZES, NONE, LESS, MORE, pairs, check, clashes, solveAll, solve, next, parse, write };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FutoshikiSolver = api;
 })(typeof window !== "undefined" ? window : this);

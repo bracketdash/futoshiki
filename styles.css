@@ -95,6 +95,11 @@
   .gap:hover { background: var(--ps-surface-3); }
 }
 
+/* What the last step showed. */
+.sq.is-new {
+  background: var(--ps-accent-soft);
+}
+
 .ps-status-bar {
   margin-top: var(--ps-space-3);
 }
@@ -102,6 +107,18 @@
 .note {
   margin: var(--ps-space-2) 0 0;
   text-align: center;
+}
+
+/* Two lines tall even for one, so the buttons below stay put from step to step. */
+.note:not([hidden]) {
+  min-height: 2lh;
+}
+
+/* Solve, and a step at a time, side by side. */
+.go {
+  display: grid;
+  gap: var(--ps-space-2);
+  grid-template-columns: 1fr 1fr;
 }
 
 /* The pad, then Solve, the random puzzle and the sizes. */

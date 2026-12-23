@@ -17,6 +17,10 @@
   const signList = (s, length) =>
     Array.isArray(s) && s.length === length && s.every((v) => v === NONE || v === LESS || v === MORE) ? s.slice() : new Array(length).fill(NONE);
 
+  /** The answer's numbers shown a step at a time so far (0 for the rest), or null when it's not being shown that way. */
+  const numbers = (list, size) =>
+    Array.isArray(list) && list.length === size * size && list.every((v) => Number.isInteger(v) && v >= 0 && v <= size) ? list.slice() : null;
+
   /** A saved puzzle, or a fresh 5 × 5 one: whatever comes in, a good state comes out. */
   function normalize(s) {
     const size = s && S.SIZES.includes(s.size) ? s.size : 5;
@@ -28,6 +32,7 @@
       across: signList(s && s.across, size * (size - 1)),
       down: signList(s && s.down, size * (size - 1)),
       solved: !!(ok && s.solved),
+      shown: numbers(s && s.shown, size),
     };
   }
 
@@ -61,6 +66,7 @@
 
   function forget() {
     answer = null;
+    latest = null;
     pending++;
     show("");
   }
@@ -138,9 +144,10 @@
     const bad = new Set(S.clashes(n, cells, across, down));
     const where = (i) => `row ${Math.floor(i / n) + 1}, column ${(i % n) + 1}`;
     squares.forEach((el, i) => {
-      const given = cells[i], found = !given && answer ? answer[i] : 0;
+      const given = cells[i], found = given ? 0 : state.shown ? state.shown[i] : answer ? answer[i] : 0;
       el.textContent = given || found || "";
       el.classList.toggle("is-found", !!found);
+      el.classList.toggle("is-new", !!found && i === latest);
       el.classList.toggle("is-selected", i === selected);
       el.classList.toggle("is-error", bad.has(i));
       el.tabIndex = i === selected ? 0 : -1;
@@ -165,6 +172,7 @@
     $("undo").disabled = !history.canUndo();
     $("clear").disabled = blank(state);
     $("solve").disabled = blank(state);
+    $("step").disabled = $("solve").disabled || (!!answer && !state.shown); // all of it is up already
   }
 
   function update() {
@@ -177,17 +185,51 @@
     bar.className = "ps-status-bar" + (how ? " " + how : "");
     $("note").hidden = !words;
     $("note").textContent = words || "";
-    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No answer fits these numbers and signs." : "";
+    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No answer fits these numbers and signs." : words || "";
   }
 
-  function solve() {
+  let several = false; // whether the answer found is one of several
+  let latest = null;   // what the last step showed, to point it out
+
+  /** Show the next step of the answer and how it's known, or after a reload, just the steps shown before. */
+  function takeStep(resume) {
+    const n = state.size;
+    state.shown = state.shown || new Array(state.size * state.size).fill(0);
+    latest = null;
+    let words = "";
+    const s = resume ? null : S.next(n, state.across, state.down, state.cells.map((v, i) => v || state.shown[i]), answer);
+    if (s) {
+      state.shown[s.i] = s.v;
+      latest = s.i;
+      words = `Row ${Math.floor(s.i / n) + 1}, column ${(s.i % n) + 1} is ${s.v}. ${s.why || "This one is harder to see."}`;
+      if (several) words += " (This puzzle has more than one answer. These steps lead to one of them.)";
+    }
+    if (state.shown.every((v, i) => v || state.cells[i])) {
+      state.shown = null;
+      state.solved = true;
+      show("is-done", words);
+    } else show("", words);
+    update();
+  }
+
+  /** Find the answer and show it all, or with `step`, only its next step ("resume" shows the steps shown before). */
+  function solve(step = false) {
     if (blank(state)) return;
+    if (step && answer && state.shown) { takeStep(); return; }
+    if (!step) state.shown = null;
+    latest = null;
     const mine = ++pending;
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
       const { size, cells, across, down } = state;
-      const found = S.solveAll(size, cells, across, down, 2, MAX_MS);
+      // A step carries on from the numbers shown so far, unless one of the numbers typed in since rules them out.
+      let found = [];
+      if (step && state.shown) found = S.solveAll(size, cells.map((v, i) => v || state.shown[i]), across, down, 2, MAX_MS);
+      if (!found.length) {
+        state.shown = null;
+        found = S.solveAll(size, cells, across, down, 2, MAX_MS);
+      }
       answer = found[0] || null;
       state.solved = !!answer && !found.gaveUp;
       if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the numbers and signs.");
@@ -195,6 +237,12 @@
       else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
       else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
       else show("is-done");
+      if (step && answer) {
+        several = found.length > 1;
+        state.solved = false;
+        takeStep(step === "resume");
+        return;
+      }
       update();
     }, 30);
   }
@@ -230,7 +278,8 @@
     put(selected, k.hasAttribute("data-erase") ? 0 : +k.dataset.n);
   });
 
-  $("solve").addEventListener("click", solve);
+  $("solve").addEventListener("click", () => solve());
+  $("step").addEventListener("click", () => solve(true));
 
   sizesEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-size]");
@@ -292,4 +341,5 @@
   load();
   draw();
   if (state.solved) solve();
+  else if (state.shown) solve("resume");
 })();
