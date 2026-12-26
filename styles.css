@@ -1,4 +1,4 @@
-/* Futoshiki Solver: only what's particular to this app.
+/* Futoshiki: only what's particular to this app.
    The frame and colors come from Playset (playset.css). */
 
 /* The board: squares on the odd grid lines, the gaps for signs between them. */
@@ -114,39 +114,61 @@
   min-height: 2lh;
 }
 
-/* Solve, a step at a time, and Auto, side by side. */
-.go {
-  display: grid;
-  gap: var(--ps-space-2);
-  grid-template-columns: 1fr auto 1fr;
-}
-
-.go > button {
-  padding-inline: 8px;
-  white-space: nowrap;
-}
-
-/* The pad, then Solve, the random puzzle and the sizes. */
-.pad {
-  margin: var(--ps-space-4) auto var(--ps-space-3);
-}
-
 .pad .ps-key svg {
   display: block;
   margin: 0 auto;
 }
 
-.legend {
-  margin: var(--ps-space-3) 0;
-  text-align: center;
+/* ---------- playing ---------- */
+
+/* The puzzle's own numbers sit on gray; the solver's are in the accent. */
+.sq.is-given { background: var(--ps-surface-3); }
+.gap:disabled { opacity: 1; }
+
+/* Small notes of what a square could be. */
+.notes {
+  align-content: center;
+  color: var(--ps-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 10px;
+  font-weight: var(--ps-weight-medium);
+  gap: 0 3px;
+  justify-content: center;
+  line-height: 1.15;
+  padding: 1px;
 }
+
+.notes i { font-style: normal; }
+#notes[aria-pressed="true"] { background: var(--ps-accent-soft); border-color: var(--ps-accent); color: var(--ps-accent); }
+
+/* The second pane: what a tap does, the pad, the moves, then the hints. */
+.panel-hint { margin: var(--ps-space-3) 0; text-align: center; }
+.pad { margin: 0 auto var(--ps-space-3); }
+.pad .ps-key svg { display: block; margin: 0 auto; }
+.moves { flex-wrap: nowrap; gap: 6px; margin: 0 0 var(--ps-space-3); }
+.moves > button { padding-inline: 10px; white-space: nowrap; }
+
+.go {
+  display: flex;
+  gap: var(--ps-space-2);
+  margin-bottom: var(--ps-space-4);
+}
+
+.go > button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+.sizes { margin-top: var(--ps-space-3); }
+.ps-pane .ps-options { margin-top: var(--ps-space-3); }
+
+/* These set a display of their own, which would beat the hidden attribute. */
+[data-for][hidden], .go > button[hidden], .sums[hidden] { display: none; }
 
 @media (min-width: 960px) {
-  .ps-pane > .pad { margin-top: 0; }
-}
-
-.sizes + .ps-options {
-  margin-top: var(--ps-space-3);
+  .panel-hint { margin-top: 0; }
 }
 
 @media (max-width: 350px) {

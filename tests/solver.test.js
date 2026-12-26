@@ -1,4 +1,4 @@
-// Futoshiki Solver checks. Run with: npm test, or node tests/solver.test.js
+// Futoshiki checks. Run with: npm test, or node tests/solver.test.js
 // The solver is checked against a plain search written here from scratch: list
 // every Latin square of the size, and keep the ones that fit the clues.
 const { check, eq, section, done } = require("./check.js").suite();

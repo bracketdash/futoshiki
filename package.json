@@ -1,7 +1,7 @@
 {
   "name": "futoshiki",
   "private": true,
-  "description": "Type in a Futoshiki puzzle, from 4 × 4 to 9 × 9, and see its answer, or try a random one.",
+  "description": "Play Futoshiki, from 4 × 4 to 9 × 9, with or without hints, or put in a puzzle to see its answer.",
   "scripts": {
     "test": "node --test",
     "stamp": "node tools/stamp.js"
