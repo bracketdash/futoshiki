@@ -175,3 +175,26 @@
   .go { gap: 6px; }
   .go > button { font-size: var(--ps-text-sm); padding-inline: 6px; }
 }
+
+/* ---------- staying put ---------- */
+
+/* The buttons shouldn't move when a hint comes or goes. The line about what a tap does is always
+   two lines tall, and on a phone, where a step's reason would push it down, the reason takes its place. */
+.panel-hint { min-height: 2lh; }
+
+@media (max-width: 959px) {
+  .note { margin: var(--ps-space-3) 0; }
+  .ps-panes:has(#note:not([hidden])) #mode-hint { display: none; }
+}
+
+/* One row of numbers at every size, so picking a size doesn't push the size buttons down. */
+@media (min-width: 960px) {
+  .pad { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-columns: none; }
+}
+
+/* Side by side, Play / Set up comes first in its pane, so it stays under the mouse whatever the choice shows. */
+@media (min-width: 960px) {
+  .ps-panes > .ps-pane:last-child { display: flex; flex-direction: column; }
+  .ps-pane > .modes { margin-bottom: var(--ps-space-3); margin-top: 0; order: -1; }
+  .ps-pane:last-child > .pad { width: 100%; }
+}
