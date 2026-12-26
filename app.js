@@ -1,4 +1,4 @@
-/* Futoshiki: the page. The rules and the solver live in solver.js; play.js has the moves, hints, Auto and saving. */
+/* Futoshiki: the page. The rules and the solver live in solver.js; Playset.puzzle has the moves, hints, Auto and saving. */
 (() => {
   "use strict";
   const S = window.FutoshikiSolver;
@@ -116,8 +116,8 @@
 
   const empty = (size) => ({ size, cells: new Array(size * size).fill(0), across: new Array(size * (size - 1)).fill(NONE), down: new Array(size * (size - 1)).fill(NONE) });
 
-  const page = window.PuzzlePage({
-    key: "futoshiki",
+  const page = Playset.puzzle({
+    storageKey: "futoshiki",
     most: 9,
     things: "numbers",
     none: "No answer fits these numbers and signs.",
